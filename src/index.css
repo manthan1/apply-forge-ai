@@ -2,131 +2,148 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Modern, stunning design system with glass effects and gradients */
+/* =========================================================================
+   Phaze AI — Design System
+   Modern SaaS: flat surfaces, real borders, one confident accent, tight type.
+   Every surface is an opaque color + a 1px border. No blur, no gradients
+   as structure. Depth comes from border + a whisper of shadow, never glow.
+   ========================================================================= */
 
 @layer base {
   :root {
-    --background: 245 50% 98%;
-    --foreground: 230 35% 25%;
+    /* --- Canvas & surfaces ------------------------------------------------ */
+    --canvas: 220 20% 98%;          /* app background behind cards */
+    --background: 0 0% 100%;
+    --foreground: 222 30% 11%;
 
     --card: 0 0% 100%;
-    --card-foreground: 230 35% 25%;
+    --card-foreground: 222 30% 11%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 230 35% 25%;
+    --popover-foreground: 222 30% 11%;
 
-    --primary: 260 75% 65%;
+    --surface: 220 20% 98%;         /* subtle inset / table header fill */
+    --surface-foreground: 222 30% 11%;
+
+    /* --- Brand accent ---------------------------------------------------- */
+    --primary: 239 72% 57%;
     --primary-foreground: 0 0% 100%;
+    --primary-hover: 239 68% 50%;
+    --primary-subtle: 239 72% 96%;  /* tinted fill for active nav, chips */
 
-    --secondary: 245 35% 94%;
-    --secondary-foreground: 230 35% 25%;
+    --secondary: 220 16% 96%;
+    --secondary-foreground: 222 25% 20%;
 
-    --muted: 245 30% 95%;
-    --muted-foreground: 230 20% 55%;
+    --muted: 220 16% 96%;
+    --muted-foreground: 220 9% 46%;
 
-    --accent: 280 65% 70%;
-    --accent-foreground: 0 0% 100%;
+    --accent: 220 16% 95%;          /* hover fill — neutral, not colored */
+    --accent-foreground: 222 30% 11%;
 
-    --destructive: 0 72% 65%;
+    /* --- Semantic -------------------------------------------------------- */
+    --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
+    --destructive-subtle: 0 86% 97%;
 
-    --success: 150 60% 55%;
+    --success: 142 71% 36%;
     --success-foreground: 0 0% 100%;
+    --success-subtle: 142 76% 96%;
 
-    --warning: 35 85% 60%;
+    --warning: 32 95% 44%;
     --warning-foreground: 0 0% 100%;
+    --warning-subtle: 33 100% 96%;
 
-    --border: 240 25% 88%;
-    --input: 240 25% 90%;
-    --ring: 260 75% 65%;
+    --info: 211 92% 45%;
+    --info-foreground: 0 0% 100%;
+    --info-subtle: 211 100% 97%;
 
-    --radius: 1rem;
+    /* --- Lines & focus --------------------------------------------------- */
+    --border: 220 14% 91%;
+    --border-strong: 220 13% 84%;
+    --input: 220 14% 89%;
+    --ring: 239 72% 57%;
 
+    --radius: 0.625rem;
+
+    /* --- Sidebar --------------------------------------------------------- */
     --sidebar-background: 0 0% 100%;
-    --sidebar-foreground: 230 35% 25%;
-    --sidebar-primary: 260 75% 65%;
+    --sidebar-foreground: 222 25% 20%;
+    --sidebar-primary: 239 72% 57%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 245 35% 94%;
-    --sidebar-accent-foreground: 230 35% 25%;
-    --sidebar-border: 240 25% 88%;
-    --sidebar-ring: 260 75% 65%;
+    --sidebar-accent: 220 16% 95%;
+    --sidebar-accent-foreground: 222 30% 11%;
+    --sidebar-border: 220 14% 91%;
+    --sidebar-ring: 239 72% 57%;
 
-    /* Enhanced glassmorphism */
-    --glass-bg: 0 0% 100% / 0.65;
-    --glass-border: 240 40% 90% / 0.4;
-    --glass-blur: 16px;
-    
-    /* Soft pastel gradients */
-    --gradient-primary: linear-gradient(135deg, hsl(260 75% 65%), hsl(280 70% 72%));
-    --gradient-secondary: linear-gradient(135deg, hsl(245 60% 92%), hsl(265 55% 94%));
-    --gradient-bg: linear-gradient(180deg, hsl(245 50% 98%), hsl(260 50% 96%), hsl(275 45% 97%));
-    --gradient-card: linear-gradient(135deg, hsl(0 0% 100% / 0.9), hsl(245 50% 98% / 0.8));
-    
-    /* Smooth shadows */
-    --shadow-soft: 0 2px 8px -2px hsl(240 30% 70% / 0.12), 0 4px 16px -4px hsl(240 30% 60% / 0.08);
-    --shadow-medium: 0 4px 16px -4px hsl(240 30% 60% / 0.15), 0 8px 32px -8px hsl(240 30% 50% / 0.12);
-    --shadow-large: 0 8px 32px -8px hsl(240 30% 50% / 0.2), 0 16px 64px -16px hsl(240 30% 40% / 0.15);
+    /* --- Elevation: four steps, all restrained --------------------------- */
+    --shadow-xs: 0 1px 2px 0 hsl(222 30% 11% / 0.05);
+    --shadow-sm: 0 1px 3px 0 hsl(222 30% 11% / 0.07), 0 1px 2px -1px hsl(222 30% 11% / 0.06);
+    --shadow-md: 0 4px 10px -2px hsl(222 30% 11% / 0.08), 0 2px 4px -2px hsl(222 30% 11% / 0.05);
+    --shadow-lg: 0 12px 28px -8px hsl(222 30% 11% / 0.14), 0 4px 10px -4px hsl(222 30% 11% / 0.08);
   }
 
   .dark {
-    --background: 230 35% 12%;
-    --foreground: 245 40% 95%;
+    --canvas: 224 28% 7%;
+    --background: 224 26% 9%;
+    --foreground: 220 20% 96%;
 
-    --card: 230 35% 14%;
-    --card-foreground: 245 40% 95%;
+    --card: 224 24% 11%;
+    --card-foreground: 220 20% 96%;
 
-    --popover: 230 35% 14%;
-    --popover-foreground: 245 40% 95%;
+    --popover: 224 24% 12%;
+    --popover-foreground: 220 20% 96%;
 
-    --primary: 260 75% 65%;
-    --primary-foreground: 0 0% 100%;
+    --surface: 224 22% 13%;
+    --surface-foreground: 220 20% 96%;
 
-    --secondary: 230 25% 18%;
-    --secondary-foreground: 245 40% 95%;
+    --primary: 239 80% 67%;
+    --primary-foreground: 224 30% 8%;
+    --primary-hover: 239 80% 73%;
+    --primary-subtle: 239 40% 18%;
 
-    --muted: 230 25% 18%;
-    --muted-foreground: 230 15% 65%;
+    --secondary: 224 20% 16%;
+    --secondary-foreground: 220 20% 96%;
 
-    --accent: 280 65% 70%;
-    --accent-foreground: 0 0% 100%;
+    --muted: 224 20% 16%;
+    --muted-foreground: 220 11% 64%;
 
-    --destructive: 0 72% 65%;
+    --accent: 224 20% 18%;
+    --accent-foreground: 220 20% 96%;
+
+    --destructive: 0 72% 58%;
     --destructive-foreground: 0 0% 100%;
+    --destructive-subtle: 0 50% 18%;
 
-    --success: 150 60% 55%;
+    --success: 142 62% 45%;
     --success-foreground: 0 0% 100%;
+    --success-subtle: 142 40% 15%;
 
-    --warning: 35 85% 60%;
-    --warning-foreground: 0 0% 100%;
+    --warning: 35 92% 55%;
+    --warning-foreground: 224 30% 8%;
+    --warning-subtle: 35 50% 16%;
 
-    --border: 230 25% 22%;
-    --input: 230 25% 22%;
-    --ring: 260 75% 65%;
-    
-    --sidebar-background: 230 35% 12%;
-    --sidebar-foreground: 245 40% 95%;
-    --sidebar-primary: 260 75% 65%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 230 25% 18%;
-    --sidebar-accent-foreground: 245 40% 95%;
-    --sidebar-border: 230 25% 22%;
-    --sidebar-ring: 260 75% 65%;
+    --info: 211 92% 60%;
+    --info-foreground: 224 30% 8%;
+    --info-subtle: 211 50% 17%;
 
-    /* Enhanced glassmorphism for dark mode */
-    --glass-bg: 230 35% 14% / 0.65;
-    --glass-border: 230 25% 25% / 0.4;
-    --glass-blur: 16px;
-    
-    /* Soft pastel gradients for dark mode */
-    --gradient-primary: linear-gradient(135deg, hsl(260 75% 65%), hsl(280 70% 72%));
-    --gradient-secondary: linear-gradient(135deg, hsl(230 30% 16%), hsl(245 30% 18%));
-    --gradient-bg: linear-gradient(180deg, hsl(230 35% 12%), hsl(240 35% 14%), hsl(250 30% 13%));
-    --gradient-card: linear-gradient(135deg, hsl(230 35% 14% / 0.9), hsl(240 35% 16% / 0.8));
-    
-    /* Smooth shadows for dark mode */
-    --shadow-soft: 0 2px 8px -2px hsl(230 40% 5% / 0.3), 0 4px 16px -4px hsl(230 40% 5% / 0.2);
-    --shadow-medium: 0 4px 16px -4px hsl(230 40% 5% / 0.4), 0 8px 32px -8px hsl(230 40% 5% / 0.3);
-    --shadow-large: 0 8px 32px -8px hsl(230 40% 5% / 0.5), 0 16px 64px -16px hsl(230 40% 5% / 0.4);
+    --border: 224 18% 20%;
+    --border-strong: 224 16% 28%;
+    --input: 224 18% 22%;
+    --ring: 239 80% 67%;
+
+    --sidebar-background: 224 26% 9%;
+    --sidebar-foreground: 220 16% 86%;
+    --sidebar-primary: 239 80% 67%;
+    --sidebar-primary-foreground: 224 30% 8%;
+    --sidebar-accent: 224 20% 16%;
+    --sidebar-accent-foreground: 220 20% 96%;
+    --sidebar-border: 224 18% 20%;
+    --sidebar-ring: 239 80% 67%;
+
+    --shadow-xs: 0 1px 2px 0 hsl(224 40% 2% / 0.4);
+    --shadow-sm: 0 1px 3px 0 hsl(224 40% 2% / 0.5), 0 1px 2px -1px hsl(224 40% 2% / 0.4);
+    --shadow-md: 0 4px 10px -2px hsl(224 40% 2% / 0.5), 0 2px 4px -2px hsl(224 40% 2% / 0.4);
+    --shadow-lg: 0 12px 28px -8px hsl(224 40% 2% / 0.7), 0 4px 10px -4px hsl(224 40% 2% / 0.5);
   }
 }
 
@@ -135,60 +152,129 @@
     @apply border-border;
   }
 
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+
   body {
-    @apply bg-background text-foreground antialiased;
-    font-feature-settings: "cv11", "ss01";
-    font-variation-settings: "opsz" 32;
-    background: var(--gradient-bg);
-    background-attachment: fixed;
+    @apply bg-canvas text-foreground antialiased;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Headings carry the hierarchy through weight + tracking, not size alone. */
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-semibold tracking-[-0.011em] text-foreground;
+  }
+
+  /* Numbers in metrics/tables must not jitter as they change. */
+  .tabular, th, td {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* A single, consistent focus ring across the whole app. */
+  :focus-visible {
+    @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
+  }
+
+  ::selection {
+    background: hsl(var(--primary) / 0.18);
+  }
+
+  /* Scrollbars that match the surface instead of fighting it. */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--border-strong)) transparent;
+  }
+  *::-webkit-scrollbar { width: 10px; height: 10px; }
+  *::-webkit-scrollbar-track { background: transparent; }
+  *::-webkit-scrollbar-thumb {
+    background: hsl(var(--border-strong));
+    border: 3px solid transparent;
+    background-clip: content-box;
+    border-radius: 9999px;
+  }
+  *::-webkit-scrollbar-thumb:hover { background: hsl(var(--muted-foreground) / 0.5); background-clip: content-box; }
+}
+
+@layer components {
+  /* ---- Surfaces -------------------------------------------------------- */
+  .surface-panel {
+    @apply rounded-lg border border-border bg-card;
+    box-shadow: var(--shadow-xs);
+  }
+
+  /* ---- Page scaffolding ------------------------------------------------ */
+  .page-shell {
+    @apply mx-auto w-full max-w-[1400px] px-6 py-8 lg:px-8;
+  }
+
+  .page-title {
+    @apply text-[1.375rem] font-semibold tracking-[-0.02em] text-foreground;
+  }
+
+  .page-subtitle {
+    @apply mt-1 text-sm text-muted-foreground;
+  }
+
+  .section-label {
+    @apply text-[0.6875rem] font-semibold uppercase tracking-[0.07em] text-muted-foreground;
+  }
+
+  /* ---- Status pill: flat tinted fill, matching text, hairline border --- */
+  .pill {
+    @apply inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-xs font-medium;
+  }
+  .pill-neutral { @apply border-border bg-muted text-muted-foreground; }
+  .pill-info    { border-color: hsl(var(--info) / 0.25);        background: hsl(var(--info-subtle));        color: hsl(var(--info)); }
+  .pill-success { border-color: hsl(var(--success) / 0.25);     background: hsl(var(--success-subtle));     color: hsl(var(--success)); }
+  .pill-warning { border-color: hsl(var(--warning) / 0.25);     background: hsl(var(--warning-subtle));     color: hsl(var(--warning)); }
+  .pill-danger  { border-color: hsl(var(--destructive) / 0.25); background: hsl(var(--destructive-subtle)); color: hsl(var(--destructive)); }
+  .pill-brand   { border-color: hsl(var(--primary) / 0.25);     background: hsl(var(--primary-subtle));     color: hsl(var(--primary)); }
+
+  /* ---- Sidebar nav item ------------------------------------------------ */
+  .nav-item {
+    @apply flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground
+           transition-colors duration-150 hover:bg-accent hover:text-foreground;
+  }
+  .nav-item-active {
+    background: hsl(var(--primary-subtle));
+    color: hsl(var(--primary));
+    @apply font-semibold;
+  }
+
+  /* ---- Empty state ----------------------------------------------------- */
+  .empty-state {
+    @apply flex flex-col items-center justify-center gap-3 rounded-lg border border-dashed
+           border-border bg-card px-6 py-14 text-center;
   }
 }
 
 @layer utilities {
-  .glass-effect {
-    background: hsl(var(--glass-bg));
-    backdrop-filter: blur(var(--glass-blur)) saturate(180%);
-    border: 1px solid hsl(var(--glass-border));
-    box-shadow: var(--shadow-soft);
-  }
-  
-  .glass-card {
-    background: var(--gradient-card);
-    backdrop-filter: blur(var(--glass-blur));
-    border: 1px solid hsl(var(--glass-border));
-    box-shadow: var(--shadow-medium);
-  }
-  
-  .gradient-primary {
-    background: var(--gradient-primary);
-  }
-  
-  .gradient-bg {
-    background: var(--gradient-bg);
-  }
-  
-  .smooth-transition {
-    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-  }
-  
-  .card-shadow {
-    box-shadow: var(--shadow-soft);
-  }
-  
-  .card-shadow-md {
-    box-shadow: var(--shadow-medium);
-  }
-  
-  .card-shadow-lg {
-    box-shadow: var(--shadow-large);
-  }
-  
-  .hover-lift {
-    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-  }
-  
-  .hover-lift:hover {
-    transform: translateY(-4px);
-    box-shadow: var(--shadow-large);
-  }
+  .shadow-xs { box-shadow: var(--shadow-xs); }
+  .shadow-card { box-shadow: var(--shadow-sm); }
+  .shadow-raised { box-shadow: var(--shadow-md); }
+  .shadow-overlay { box-shadow: var(--shadow-lg); }
+
+  /* Hairline divider that respects the token, at any DPI. */
+  .divide-hairline > * + * { @apply border-t border-border; }
+
+  .transition-smooth { @apply transition-all duration-200 ease-out; }
+
+  /* --- Legacy aliases -------------------------------------------------
+     The old design was glassmorphic. These names are still referenced in
+     pages that haven't been migrated yet; they now resolve to the flat
+     system so nothing renders broken mid-redesign. Remove call sites as
+     pages are reworked, then delete this block.
+     ------------------------------------------------------------------- */
+  .glass-effect { @apply border-border bg-card; box-shadow: var(--shadow-xs); }
+  .glass-card { @apply rounded-lg border border-border bg-card; box-shadow: var(--shadow-sm); }
+  .gradient-primary { background: hsl(var(--primary)); }
+  .gradient-bg { background: hsl(var(--canvas)); }
+  .smooth-transition { @apply transition-all duration-200 ease-out; }
+  .card-shadow { box-shadow: var(--shadow-xs); }
+  .card-shadow-md { box-shadow: var(--shadow-sm); }
+  .card-shadow-lg { box-shadow: var(--shadow-md); }
+  .hover-lift { @apply transition-shadow duration-200; }
+  .hover-lift:hover { box-shadow: var(--shadow-md); }
 }

@@ -1,29 +1,27 @@
-import { ExternalLink, Phone } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 
 export function Footer() {
   return (
-    <footer className="border-t border-border bg-muted/30 py-6 mt-auto">
-      <div className="container mx-auto px-4">
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-4 text-sm text-muted-foreground">
-          <p>This bot is created by Phaze AI to automate your business</p>
-          <div className="hidden sm:block h-4 w-px bg-border" />
+    <footer className="mt-auto border-t border-border bg-background">
+      <div className="mx-auto flex w-full max-w-[1400px] flex-col items-center gap-2 px-6 py-4 text-xs text-muted-foreground sm:flex-row sm:justify-between lg:px-8">
+        <p>Built by Phaze AI to automate your business.</p>
+        <div className="flex items-center gap-4">
           <a
             href="https://www.phazeai.com"
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-1.5 text-primary hover:text-primary/80 transition-colors"
+            className="inline-flex items-center gap-1 rounded text-foreground transition-colors hover:text-primary"
           >
-            <ExternalLink className="h-4 w-4" />
-            www.phazeai.com
+            phazeai.com
+            <ArrowUpRight className="size-3" />
           </a>
-          <div className="hidden sm:block h-4 w-px bg-border" />
-          <div className="flex items-center gap-2">
-            <Phone className="h-4 w-4" />
-            <span>Manthan Jethwani</span>
-            <a href="tel:7990700545" className="text-primary hover:text-primary/80 transition-colors">
+          <span className="hidden h-3 w-px bg-border sm:block" />
+          <span>
+            Manthan Jethwani ·{" "}
+            <a href="tel:7990700545" className="rounded text-foreground transition-colors hover:text-primary">
               7990700545
             </a>
-          </div>
+          </span>
         </div>
       </div>
     </footer>
