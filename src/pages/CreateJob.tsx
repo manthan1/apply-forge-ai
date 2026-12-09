@@ -181,7 +181,7 @@ export default function CreateJob() {
       {/* Forms read best in a single narrow column. */}
       <div className="mx-auto w-full max-w-[44rem] space-y-6">
         {shareLink && (
-          <div className="rounded-lg border border-success/25 bg-success-subtle p-4">
+          <div className="rounded-xl bg-success-subtle p-4">
             <div className="flex items-center gap-2">
               <Check className="size-4 text-success" aria-hidden="true" />
               <p className="text-base font-semibold text-foreground">Your job form is ready</p>

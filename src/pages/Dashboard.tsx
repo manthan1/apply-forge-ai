@@ -354,7 +354,7 @@ export default function Dashboard() {
                               {questions.map((question, index) => (
                                 <li
                                   key={index}
-                                  className="flex gap-3 rounded-md border border-border bg-card px-3 py-2.5"
+                                  className="flex gap-3 rounded-xl bg-card px-3 py-2.5"
                                 >
                                   <span className="tabular flex size-5 shrink-0 items-center justify-center rounded-md bg-primary-subtle text-2xs font-semibold text-primary">
                                     {index + 1}

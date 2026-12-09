@@ -231,7 +231,7 @@ export default function Jobs () {
                     {showEmpty && (
                         <div className="p-4">
                             <div className="empty-state">
-                                <span className="flex size-10 items-center justify-center rounded-md border border-border bg-surface">
+                                <span className="flex size-10 items-center justify-center rounded-xl bg-surface">
                                     <Briefcase className="size-4 text-muted-foreground" aria-hidden="true" />
                                 </span>
                                 <div className="space-y-1">
@@ -340,7 +340,7 @@ export default function Jobs () {
                             </div>
                         ) : jobCandidates.length === 0 ? (
                             <div className="empty-state">
-                                <span className="flex size-10 items-center justify-center rounded-md border border-border bg-surface">
+                                <span className="flex size-10 items-center justify-center rounded-xl bg-surface">
                                     <Users className="size-4 text-muted-foreground" aria-hidden="true" />
                                 </span>
                                 <div className="space-y-1">

@@ -36,7 +36,7 @@ const NotFound = () => {
               We couldn't find anything at that address. It may have been moved, renamed, or never existed.
             </p>
 
-            <p className="mt-3 truncate rounded-md border border-border bg-surface px-3 py-1.5 font-mono text-xs text-muted-foreground">
+            <p className="mt-3 truncate rounded-xl bg-surface px-3 py-1.5 font-mono text-xs text-muted-foreground">
               {location.pathname}
             </p>
 
