@@ -12,7 +12,7 @@ export default {
     },
     extend: {
       fontFamily: {
-        sans: ["Inter var", "Inter", "ui-sans-serif", "system-ui", "-apple-system", "Segoe UI", "sans-serif"],
+        sans: ["Poppins", "Inter", "ui-sans-serif", "system-ui", "-apple-system", "Segoe UI", "sans-serif"],
         mono: ["ui-monospace", "SFMono-Regular", "Menlo", "Consolas", "monospace"],
       },
       fontSize: {
@@ -31,6 +31,11 @@ export default {
       },
       colors: {
         canvas: "hsl(var(--canvas))",
+        brand: {
+          DEFAULT: "hsl(var(--brand))",
+          foreground: "hsl(var(--brand-foreground))",
+          subtle: "hsl(var(--brand-subtle))",
+        },
         border: {
           DEFAULT: "hsl(var(--border))",
           strong: "hsl(var(--border-strong))",
@@ -101,12 +106,13 @@ export default {
         },
       },
       borderRadius: {
-        xs: "calc(var(--radius) - 5px)",
-        sm: "calc(var(--radius) - 3px)",
-        md: "calc(var(--radius) - 2px)",
-        lg: "var(--radius)",
-        xl: "calc(var(--radius) + 3px)",
-        "2xl": "calc(var(--radius) + 7px)",
+        xs: "calc(var(--radius) - 10px)",  /*  6px */
+        sm: "calc(var(--radius) - 8px)",   /*  8px */
+        md: "calc(var(--radius) - 6px)",   /* 10px */
+        lg: "calc(var(--radius) - 4px)",   /* 12px */
+        xl: "var(--radius)",               /* 16px */
+        "2xl": "calc(var(--radius) + 4px)",/* 20px */
+        "3xl": "calc(var(--radius) + 8px)",/* 24px */
       },
       keyframes: {
         "accordion-down": {

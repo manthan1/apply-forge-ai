@@ -11,141 +11,151 @@
 
 @layer base {
   :root {
-    /* --- Canvas & surfaces ------------------------------------------------ */
-    --canvas: 220 20% 98%;          /* app background behind cards */
+    /* --- Canvas & surfaces ------------------------------------------------
+       Cards float as pure white on a soft grey canvas. Separation comes from
+       the canvas/card value gap plus a soft shadow — not from borders.      */
+    --canvas: 0 0% 96.5%;
     --background: 0 0% 100%;
-    --foreground: 222 30% 11%;
+    --foreground: 0 0% 7%;
 
     --card: 0 0% 100%;
-    --card-foreground: 222 30% 11%;
+    --card-foreground: 0 0% 7%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 222 30% 11%;
+    --popover-foreground: 0 0% 7%;
 
-    --surface: 220 20% 98%;         /* subtle inset / table header fill */
-    --surface-foreground: 222 30% 11%;
+    --surface: 0 0% 96.5%;
+    --surface-foreground: 0 0% 7%;
 
-    /* --- Brand accent ---------------------------------------------------- */
-    --primary: 239 72% 57%;
+    /* --- Primary: near-black. Buttons, active nav, emphasis. ------------- */
+    --primary: 0 0% 11%;
     --primary-foreground: 0 0% 100%;
-    --primary-hover: 239 68% 50%;
-    --primary-subtle: 239 72% 96%;  /* tinted fill for active nav, chips */
+    --primary-hover: 0 0% 20%;
+    --primary-subtle: 0 0% 94%;
 
-    --secondary: 220 16% 96%;
-    --secondary-foreground: 222 25% 20%;
+    /* --- Brand accent: the one real color in the product. ---------------- */
+    --brand: 88 60% 48%;
+    --brand-foreground: 0 0% 100%;
+    --brand-subtle: 88 65% 94%;
 
-    --muted: 220 16% 96%;
-    --muted-foreground: 220 9% 46%;
+    --secondary: 0 0% 94%;
+    --secondary-foreground: 0 0% 11%;
 
-    --accent: 220 16% 95%;          /* hover fill — neutral, not colored */
-    --accent-foreground: 222 30% 11%;
+    --muted: 0 0% 94.5%;
+    --muted-foreground: 0 0% 46%;
+
+    --accent: 0 0% 94%;
+    --accent-foreground: 0 0% 7%;
 
     /* --- Semantic -------------------------------------------------------- */
-    --destructive: 0 72% 51%;
+    --destructive: 2 86% 59%;
     --destructive-foreground: 0 0% 100%;
-    --destructive-subtle: 0 86% 97%;
+    --destructive-subtle: 2 100% 96.5%;
 
-    --success: 142 71% 36%;
+    --success: 88 60% 48%;
     --success-foreground: 0 0% 100%;
-    --success-subtle: 142 76% 96%;
+    --success-subtle: 88 65% 94%;
 
-    --warning: 32 95% 44%;
+    --warning: 36 95% 52%;
     --warning-foreground: 0 0% 100%;
-    --warning-subtle: 33 100% 96%;
+    --warning-subtle: 36 100% 95%;
 
-    --info: 211 92% 45%;
+    --info: 0 0% 11%;
     --info-foreground: 0 0% 100%;
-    --info-subtle: 211 100% 97%;
+    --info-subtle: 0 0% 94%;
 
-    /* --- Lines & focus --------------------------------------------------- */
-    --border: 220 14% 91%;
-    --border-strong: 220 13% 84%;
-    --input: 220 14% 89%;
-    --ring: 239 72% 57%;
+    /* --- Lines & focus: borders are a last resort, kept nearly invisible -- */
+    --border: 0 0% 92%;
+    --border-strong: 0 0% 85%;
+    --input: 0 0% 90%;
+    --ring: 0 0% 11%;
 
-    --radius: 0.625rem;
+    --radius: 1rem;
 
-    /* --- Sidebar --------------------------------------------------------- */
-    --sidebar-background: 0 0% 100%;
-    --sidebar-foreground: 222 25% 20%;
-    --sidebar-primary: 239 72% 57%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 220 16% 95%;
-    --sidebar-accent-foreground: 222 30% 11%;
-    --sidebar-border: 220 14% 91%;
-    --sidebar-ring: 239 72% 57%;
+    /* --- Sidebar: a dark rail against the light app. --------------------- */
+    --sidebar-background: 0 0% 10%;
+    --sidebar-foreground: 0 0% 72%;
+    --sidebar-primary: 88 60% 48%;
+    --sidebar-primary-foreground: 0 0% 7%;
+    --sidebar-accent: 0 0% 17%;
+    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-border: 0 0% 18%;
+    --sidebar-ring: 88 60% 48%;
 
-    /* --- Elevation: four steps, all restrained --------------------------- */
-    --shadow-xs: 0 1px 2px 0 hsl(222 30% 11% / 0.05);
-    --shadow-sm: 0 1px 3px 0 hsl(222 30% 11% / 0.07), 0 1px 2px -1px hsl(222 30% 11% / 0.06);
-    --shadow-md: 0 4px 10px -2px hsl(222 30% 11% / 0.08), 0 2px 4px -2px hsl(222 30% 11% / 0.05);
-    --shadow-lg: 0 12px 28px -8px hsl(222 30% 11% / 0.14), 0 4px 10px -4px hsl(222 30% 11% / 0.08);
+    /* --- Elevation: soft, wide, low-opacity. Never a hard drop shadow. --- */
+    --shadow-xs: 0 1px 2px 0 hsl(0 0% 0% / 0.04);
+    --shadow-sm: 0 2px 8px -2px hsl(0 0% 0% / 0.06), 0 1px 3px -1px hsl(0 0% 0% / 0.04);
+    --shadow-md: 0 6px 18px -4px hsl(0 0% 0% / 0.08), 0 2px 6px -2px hsl(0 0% 0% / 0.05);
+    --shadow-lg: 0 16px 40px -8px hsl(0 0% 0% / 0.14), 0 6px 14px -6px hsl(0 0% 0% / 0.08);
   }
 
   .dark {
-    --canvas: 224 28% 7%;
-    --background: 224 26% 9%;
-    --foreground: 220 20% 96%;
+    --canvas: 0 0% 7%;
+    --background: 0 0% 9%;
+    --foreground: 0 0% 97%;
 
-    --card: 224 24% 11%;
-    --card-foreground: 220 20% 96%;
+    --card: 0 0% 12%;
+    --card-foreground: 0 0% 97%;
 
-    --popover: 224 24% 12%;
-    --popover-foreground: 220 20% 96%;
+    --popover: 0 0% 13%;
+    --popover-foreground: 0 0% 97%;
 
-    --surface: 224 22% 13%;
-    --surface-foreground: 220 20% 96%;
+    --surface: 0 0% 14%;
+    --surface-foreground: 0 0% 97%;
 
-    --primary: 239 80% 67%;
-    --primary-foreground: 224 30% 8%;
-    --primary-hover: 239 80% 73%;
-    --primary-subtle: 239 40% 18%;
+    --primary: 0 0% 97%;
+    --primary-foreground: 0 0% 9%;
+    --primary-hover: 0 0% 87%;
+    --primary-subtle: 0 0% 18%;
 
-    --secondary: 224 20% 16%;
-    --secondary-foreground: 220 20% 96%;
+    --brand: 88 62% 52%;
+    --brand-foreground: 0 0% 7%;
+    --brand-subtle: 88 35% 17%;
 
-    --muted: 224 20% 16%;
-    --muted-foreground: 220 11% 64%;
+    --secondary: 0 0% 17%;
+    --secondary-foreground: 0 0% 97%;
 
-    --accent: 224 20% 18%;
-    --accent-foreground: 220 20% 96%;
+    --muted: 0 0% 17%;
+    --muted-foreground: 0 0% 64%;
 
-    --destructive: 0 72% 58%;
+    --accent: 0 0% 19%;
+    --accent-foreground: 0 0% 97%;
+
+    --destructive: 2 80% 62%;
     --destructive-foreground: 0 0% 100%;
-    --destructive-subtle: 0 50% 18%;
+    --destructive-subtle: 2 40% 18%;
 
-    --success: 142 62% 45%;
-    --success-foreground: 0 0% 100%;
-    --success-subtle: 142 40% 15%;
+    --success: 88 62% 52%;
+    --success-foreground: 0 0% 7%;
+    --success-subtle: 88 35% 17%;
 
-    --warning: 35 92% 55%;
-    --warning-foreground: 224 30% 8%;
-    --warning-subtle: 35 50% 16%;
+    --warning: 36 92% 58%;
+    --warning-foreground: 0 0% 7%;
+    --warning-subtle: 36 45% 17%;
 
-    --info: 211 92% 60%;
-    --info-foreground: 224 30% 8%;
-    --info-subtle: 211 50% 17%;
+    --info: 0 0% 97%;
+    --info-foreground: 0 0% 9%;
+    --info-subtle: 0 0% 18%;
 
-    --border: 224 18% 20%;
-    --border-strong: 224 16% 28%;
-    --input: 224 18% 22%;
-    --ring: 239 80% 67%;
+    --border: 0 0% 18%;
+    --border-strong: 0 0% 27%;
+    --input: 0 0% 21%;
+    --ring: 0 0% 85%;
 
-    --sidebar-background: 224 26% 9%;
-    --sidebar-foreground: 220 16% 86%;
-    --sidebar-primary: 239 80% 67%;
-    --sidebar-primary-foreground: 224 30% 8%;
-    --sidebar-accent: 224 20% 16%;
-    --sidebar-accent-foreground: 220 20% 96%;
-    --sidebar-border: 224 18% 20%;
-    --sidebar-ring: 239 80% 67%;
+    --sidebar-background: 0 0% 10%;
+    --sidebar-foreground: 0 0% 72%;
+    --sidebar-primary: 88 62% 52%;
+    --sidebar-primary-foreground: 0 0% 7%;
+    --sidebar-accent: 0 0% 17%;
+    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-border: 0 0% 18%;
+    --sidebar-ring: 88 62% 52%;
 
-    --shadow-xs: 0 1px 2px 0 hsl(224 40% 2% / 0.4);
-    --shadow-sm: 0 1px 3px 0 hsl(224 40% 2% / 0.5), 0 1px 2px -1px hsl(224 40% 2% / 0.4);
-    --shadow-md: 0 4px 10px -2px hsl(224 40% 2% / 0.5), 0 2px 4px -2px hsl(224 40% 2% / 0.4);
-    --shadow-lg: 0 12px 28px -8px hsl(224 40% 2% / 0.7), 0 4px 10px -4px hsl(224 40% 2% / 0.5);
+    --shadow-xs: 0 1px 2px 0 hsl(0 0% 0% / 0.3);
+    --shadow-sm: 0 2px 8px -2px hsl(0 0% 0% / 0.45), 0 1px 3px -1px hsl(0 0% 0% / 0.35);
+    --shadow-md: 0 6px 18px -4px hsl(0 0% 0% / 0.5), 0 2px 6px -2px hsl(0 0% 0% / 0.4);
+    --shadow-lg: 0 16px 40px -8px hsl(0 0% 0% / 0.7), 0 6px 14px -6px hsl(0 0% 0% / 0.5);
   }
-}
 
 @layer base {
   * {
@@ -158,30 +168,26 @@
 
   body {
     @apply bg-canvas text-foreground antialiased;
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     text-rendering: optimizeLegibility;
   }
 
-  /* Headings carry the hierarchy through weight + tracking, not size alone. */
+  /* Geometric, confident headings. Weight and tightness carry hierarchy. */
   h1, h2, h3, h4, h5, h6 {
-    @apply font-semibold tracking-[-0.011em] text-foreground;
+    @apply font-semibold tracking-[-0.015em] text-foreground;
   }
 
-  /* Numbers in metrics/tables must not jitter as they change. */
   .tabular, th, td {
     font-variant-numeric: tabular-nums;
   }
 
-  /* A single, consistent focus ring across the whole app. */
   :focus-visible {
     @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
   }
 
   ::selection {
-    background: hsl(var(--primary) / 0.18);
+    background: hsl(var(--brand) / 0.25);
   }
 
-  /* Scrollbars that match the surface instead of fighting it. */
   * {
     scrollbar-width: thin;
     scrollbar-color: hsl(var(--border-strong)) transparent;
@@ -198,10 +204,15 @@
 }
 
 @layer components {
-  /* ---- Surfaces -------------------------------------------------------- */
+  /* ---- Surfaces: white, generously rounded, borderless, softly lifted --- */
   .surface-panel {
-    @apply rounded-lg border border-border bg-card;
-    box-shadow: var(--shadow-xs);
+    @apply rounded-2xl bg-card;
+    box-shadow: var(--shadow-sm);
+  }
+
+  /* An inset well for nested content inside a card. */
+  .surface-well {
+    @apply rounded-xl bg-surface;
   }
 
   /* ---- Page scaffolding ------------------------------------------------ */
@@ -210,43 +221,50 @@
   }
 
   .page-title {
-    @apply text-[1.375rem] font-semibold tracking-[-0.02em] text-foreground;
+    @apply text-2xl font-bold tracking-[-0.025em] text-foreground;
   }
 
   .page-subtitle {
-    @apply mt-1 text-sm text-muted-foreground;
+    @apply mt-1 text-base text-muted-foreground;
   }
 
   .section-label {
-    @apply text-[0.6875rem] font-semibold uppercase tracking-[0.07em] text-muted-foreground;
+    @apply text-2xs font-semibold uppercase tracking-[0.08em] text-muted-foreground;
   }
 
-  /* ---- Status pill: flat tinted fill, matching text, hairline border --- */
+  /* ---- Status pill: fully round, tinted fill, no border ---------------- */
   .pill {
-    @apply inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-xs font-medium;
+    @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold;
   }
-  .pill-neutral { @apply border-border bg-muted text-muted-foreground; }
-  .pill-info    { border-color: hsl(var(--info) / 0.25);        background: hsl(var(--info-subtle));        color: hsl(var(--info)); }
-  .pill-success { border-color: hsl(var(--success) / 0.25);     background: hsl(var(--success-subtle));     color: hsl(var(--success)); }
-  .pill-warning { border-color: hsl(var(--warning) / 0.25);     background: hsl(var(--warning-subtle));     color: hsl(var(--warning)); }
-  .pill-danger  { border-color: hsl(var(--destructive) / 0.25); background: hsl(var(--destructive-subtle)); color: hsl(var(--destructive)); }
-  .pill-brand   { border-color: hsl(var(--primary) / 0.25);     background: hsl(var(--primary-subtle));     color: hsl(var(--primary)); }
+  .pill-neutral { @apply bg-muted text-muted-foreground; }
+  .pill-info    { @apply bg-primary text-primary-foreground; }
+  .pill-success { background: hsl(var(--success-subtle)); color: hsl(var(--success)); }
+  .pill-warning { background: hsl(var(--warning-subtle)); color: hsl(var(--warning)); }
+  .pill-danger  { background: hsl(var(--destructive-subtle)); color: hsl(var(--destructive)); }
+  .pill-brand   { background: hsl(var(--brand-subtle)); color: hsl(var(--brand)); }
 
-  /* ---- Sidebar nav item ------------------------------------------------ */
+  /* ---- Dark sidebar rail nav item -------------------------------------- */
   .nav-item {
-    @apply flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground
-           transition-colors duration-150 hover:bg-accent hover:text-foreground;
+    @apply flex items-center gap-3 rounded-xl px-3 py-2.5 text-base font-medium text-sidebar-foreground
+           transition-colors duration-150 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground;
   }
   .nav-item-active {
-    background: hsl(var(--primary-subtle));
-    color: hsl(var(--primary));
-    @apply font-semibold;
+    @apply bg-sidebar-accent text-sidebar-accent-foreground font-semibold;
+  }
+
+  /* Icon-only rail button, for the collapsed rail. */
+  .rail-item {
+    @apply flex size-10 items-center justify-center rounded-xl text-sidebar-foreground
+           transition-colors duration-150 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground;
+  }
+  .rail-item-active {
+    @apply bg-sidebar-accent text-sidebar-accent-foreground;
   }
 
   /* ---- Empty state ----------------------------------------------------- */
   .empty-state {
-    @apply flex flex-col items-center justify-center gap-3 rounded-lg border border-dashed
-           border-border bg-card px-6 py-14 text-center;
+    @apply flex flex-col items-center justify-center gap-3 rounded-2xl bg-card px-6 py-16 text-center;
+    box-shadow: var(--shadow-sm);
   }
 }
 
@@ -256,19 +274,16 @@
   .shadow-raised { box-shadow: var(--shadow-md); }
   .shadow-overlay { box-shadow: var(--shadow-lg); }
 
-  /* Hairline divider that respects the token, at any DPI. */
   .divide-hairline > * + * { @apply border-t border-border; }
 
   .transition-smooth { @apply transition-all duration-200 ease-out; }
 
   /* --- Legacy aliases -------------------------------------------------
-     The old design was glassmorphic. These names are still referenced in
-     pages that haven't been migrated yet; they now resolve to the flat
-     system so nothing renders broken mid-redesign. Remove call sites as
-     pages are reworked, then delete this block.
+     Pre-redesign class names, remapped onto the current system so no
+     un-migrated screen renders broken. Remove call sites, then this block.
      ------------------------------------------------------------------- */
-  .glass-effect { @apply border-border bg-card; box-shadow: var(--shadow-xs); }
-  .glass-card { @apply rounded-lg border border-border bg-card; box-shadow: var(--shadow-sm); }
+  .glass-effect { @apply bg-card; box-shadow: var(--shadow-xs); }
+  .glass-card { @apply rounded-2xl bg-card; box-shadow: var(--shadow-sm); }
   .gradient-primary { background: hsl(var(--primary)); }
   .gradient-bg { background: hsl(var(--canvas)); }
   .smooth-transition { @apply transition-all duration-200 ease-out; }

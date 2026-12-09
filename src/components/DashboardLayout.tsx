@@ -4,10 +4,10 @@ import { Footer } from "./Footer";
 
 interface DashboardLayoutProps {
   children: ReactNode;
-  /** Page heading shown in the sticky top bar. */
+  /** Page heading. Rendered large at the top of the content column. */
   title?: string;
   description?: string;
-  /** Primary / secondary page actions, right-aligned in the top bar. */
+  /** Page-level actions, right-aligned beside the heading. */
   actions?: ReactNode;
 }
 
@@ -15,18 +15,20 @@ export function DashboardLayout({ children, title, description, actions }: Dashb
   return (
     <div className="min-h-screen w-full bg-canvas">
       <AppSidebar />
-      <div className="ml-[244px] flex min-h-screen flex-col">
-        {/* Top bar: page identity on the left, actions on the right. */}
-        <header className="sticky top-0 z-10 flex min-h-14 flex-wrap items-center gap-x-4 gap-y-2 border-b border-border bg-background/85 px-6 py-3 backdrop-blur-sm lg:px-8">
-          <div className="min-w-0 flex-1">
-            {title && <h1 className="page-title truncate">{title}</h1>}
-            {description && <p className="page-subtitle truncate">{description}</p>}
+      <div className="ml-[76px] flex min-h-screen flex-col">
+        <main className="flex-1 px-6 py-7 lg:px-8">
+          <div className="mx-auto w-full max-w-[1500px] animate-fade-in">
+            {(title || actions) && (
+              <div className="mb-6 flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
+                <div className="min-w-0">
+                  {title && <h1 className="page-title">{title}</h1>}
+                  {description && <p className="page-subtitle">{description}</p>}
+                </div>
+                {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+              </div>
+            )}
+            {children}
           </div>
-          {actions && <div className="flex items-center gap-2">{actions}</div>}
-        </header>
-
-        <main className="flex-1 px-6 py-6 lg:px-8">
-          <div className="mx-auto w-full max-w-[1400px] animate-fade-in">{children}</div>
         </main>
 
         <Footer />
