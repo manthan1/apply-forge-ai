@@ -3,14 +3,15 @@ import {Link} from "react-router-dom";
 import {supabase} from "@/integrations/supabase/client";
 import {useAuth} from "@/hooks/useAuth";
 import {DashboardLayout} from "@/components/DashboardLayout";
-import {Card, CardContent, CardHeader, CardTitle} from "@/components/ui/card";
+import {StatusBadge} from "@/components/StatusBadge";
 import {Table, TableBody, TableCell, TableHead, TableHeader, TableRow} from "@/components/ui/table";
 import {Button} from "@/components/ui/button";
 import {Badge} from "@/components/ui/badge";
-import {Dialog, DialogContent, DialogHeader, DialogTitle} from "@/components/ui/dialog";
+import {Skeleton} from "@/components/ui/skeleton";
+import {Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle} from "@/components/ui/dialog";
 import {ScrollArea} from "@/components/ui/scroll-area";
 import {toast} from "sonner";
-import {Download, Users, FileText} from "lucide-react";
+import {AlertCircle, Briefcase, Download, ExternalLink, FileText, Plus, RotateCcw, Users} from "lucide-react";
 
 interface JobListing {
     id: string;
@@ -43,10 +44,18 @@ const downloadFile = (url: string, filename?: string) => {
     document.body.removeChild(link);
 };
 
+const formatDate = (value: string) => {
+    if(!value) return "—";
+    const date = new Date(value);
+    if(Number.isNaN(date.getTime())) return "—";
+    return date.toLocaleDateString(undefined, {month: "short", day: "numeric", year: "numeric"});
+};
+
 export default function Jobs () {
     const {user} = useAuth();
     const [jobs, setJobs] = useState<JobListing[]>([]);
     const [loading, setLoading] = useState(false);
+    const [loadError, setLoadError] = useState(false);
     const [updatingJobIds, setUpdatingJobIds] = useState<string[]>([]);
     const [selectedJobForResumes, setSelectedJobForResumes] = useState<JobListing | null>(null);
     const [jobCandidates, setJobCandidates] = useState<Candidate[]>([]);
@@ -69,8 +78,10 @@ export default function Jobs () {
 
             if(error) throw error;
             setJobs(data || []);
+            setLoadError(false);
         } catch(error: any) {
             console.error("Error fetching jobs:", error);
+            setLoadError(true);
             toast.error("Failed to load jobs");
         } finally {
             setLoading(false);
@@ -97,92 +108,178 @@ export default function Jobs () {
         }
     };
 
-    return (
-        <DashboardLayout>
-            <div className="mb-6 sm:mb-10 space-y-2 sm:space-y-3">
-                <h1 className="text-2xl sm:text-4xl font-bold text-foreground tracking-tight">Jobs</h1>
-                <p className="text-sm sm:text-base text-muted-foreground">Jobs you've created and shared with candidates.</p>
-            </div>
+    const toggleJobStatus = async (job: JobListing) => {
+        if(updatingJobIds.includes(job.id)) return;
+        setUpdatingJobIds((s) => [...s, job.id]);
+        try {
+            const newStatus = job.status === "Active" ? "Closed" : "Active";
+            const {error} = await (supabase as any)
+                .from("job_listings")
+                .update({status: newStatus})
+                .eq("id", job.id);
+            if(error) throw error;
+            toast.success(`Job ${newStatus === "Active" ? "reopened" : "closed"} successfully`);
+            await fetchJobs();
+        } catch(err: any) {
+            console.error("Error updating job status:", err);
+            toast.error(err?.message || "Failed to update job status");
+        } finally {
+            setUpdatingJobIds((s) => s.filter((id) => id !== job.id));
+        }
+    };
 
-            <Card className="p-4 sm:p-8">
-                <CardHeader className="pb-4 sm:pb-6 px-0 sm:px-6">
-                    <CardTitle className="text-xl sm:text-2xl">Openings</CardTitle>
-                </CardHeader>
-                <CardContent className="px-0 sm:px-6">
-                    <div className="rounded-xl sm:rounded-2xl border border-border/30 overflow-hidden card-shadow">
-                        <div className="overflow-x-auto">
+    /** Per-row controls, shared by the desktop table and the mobile card list. */
+    const rowActions = (job: JobListing) => {
+        const busy = updatingJobIds.includes(job.id);
+        return (
+            <>
+                <Button asChild variant="outline" size="sm">
+                    <Link to={`/candidates?jobId=${encodeURIComponent(job.job_id)}`}>
+                        <Users />
+                        Candidates
+                    </Link>
+                </Button>
+                <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    aria-label={`Download CVs for ${job.job_profile}`}
+                    title="Download CVs"
+                    onClick={() => fetchJobCandidates(job)}
+                >
+                    <Download />
+                </Button>
+                <Button asChild variant="ghost" size="icon-sm" aria-label={`Preview application form for ${job.job_profile}`} title="Preview form">
+                    <a href={`/apply?id=${job.id}`} target="_blank" rel="noreferrer">
+                        <ExternalLink />
+                    </a>
+                </Button>
+                <Button
+                    variant="ghost"
+                    size="sm"
+                    disabled={busy}
+                    className={job.status === "Active" ? "text-destructive hover:bg-destructive-subtle hover:text-destructive" : undefined}
+                    onClick={() => toggleJobStatus(job)}
+                >
+                    {busy ? "Saving…" : job.status === "Active" ? "Close" : "Reopen"}
+                </Button>
+            </>
+        );
+    };
+
+    const showEmpty = !loading && !loadError && jobs.length === 0;
+    const showData = !loading && !loadError && jobs.length > 0;
+
+    return (
+        <DashboardLayout
+            title="Jobs"
+            description="Openings you've created and shared with candidates."
+            actions={
+                <>
+                    <Button variant="outline" size="sm" onClick={fetchJobs} disabled={loading}>
+                        <RotateCcw />
+                        Refresh
+                    </Button>
+                    <Button asChild size="sm">
+                        <Link to="/">
+                            <Plus />
+                            New job form
+                        </Link>
+                    </Button>
+                </>
+            }
+        >
+            <div className="surface-panel overflow-hidden">
+                    <div className="flex items-center gap-2 border-b border-border px-4 py-3">
+                        <h2 className="section-label">Openings</h2>
+                        {showData && (
+                            <Badge variant="muted" className="tabular">{jobs.length}</Badge>
+                        )}
+                    </div>
+
+                    {loading && (
+                        <div className="divide-hairline" aria-busy="true">
+                            {Array.from({length: 5}).map((_, i) => (
+                                <div key={i} className="flex items-center gap-4 px-4 py-3.5">
+                                    <div className="min-w-0 flex-1 space-y-2">
+                                        <Skeleton className="h-3.5 w-48 max-w-full" />
+                                        <Skeleton className="h-3 w-28" />
+                                    </div>
+                                    <Skeleton className="hidden h-3.5 w-24 sm:block" />
+                                    <Skeleton className="h-5 w-16 shrink-0" />
+                                    <Skeleton className="hidden h-8 w-40 shrink-0 md:block" />
+                                </div>
+                            ))}
+                        </div>
+                    )}
+
+                    {loadError && !loading && (
+                        <div className="flex flex-col items-start gap-3 px-4 py-6 sm:flex-row sm:items-center sm:justify-between">
+                            <div className="flex items-start gap-2.5">
+                                <AlertCircle className="mt-0.5 size-4 shrink-0 text-destructive" aria-hidden="true" />
+                                <div>
+                                    <p className="text-base font-medium text-foreground">Couldn't load your jobs</p>
+                                    <p className="text-sm text-muted-foreground">The request failed. Check your connection and try again.</p>
+                                </div>
+                            </div>
+                            <Button variant="outline" size="sm" onClick={fetchJobs}>
+                                <RotateCcw />
+                                Retry
+                            </Button>
+                        </div>
+                    )}
+
+                    {showEmpty && (
+                        <div className="p-4">
+                            <div className="empty-state">
+                                <span className="flex size-10 items-center justify-center rounded-xl bg-surface">
+                                    <Briefcase className="size-4 text-muted-foreground" aria-hidden="true" />
+                                </span>
+                                <div className="space-y-1">
+                                    <p className="text-md font-semibold text-foreground">No jobs yet</p>
+                                    <p className="text-sm text-muted-foreground">
+                                        Create an application form and we'll generate a shareable link for candidates.
+                                    </p>
+                                </div>
+                                <Button asChild size="sm">
+                                    <Link to="/">
+                                        <Plus />
+                                        Create your first job form
+                                    </Link>
+                                </Button>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Desktop: dense table. */}
+                    {showData && (
+                        <div className="hidden md:block">
                             <Table>
                                 <TableHeader>
-                                    <TableRow className="bg-muted/20 hover:bg-muted/30">
-                                        <TableHead className="font-semibold text-xs sm:text-sm">ROLE</TableHead>
-                                        <TableHead className="font-semibold text-xs sm:text-sm hidden sm:table-cell">JOB ID</TableHead>
-                                        <TableHead className="font-semibold text-xs sm:text-sm hidden md:table-cell">COMPANY</TableHead>
-                                        <TableHead className="font-semibold text-xs sm:text-sm">STATUS</TableHead>
-                                        <TableHead className="font-semibold text-xs sm:text-sm">ACTIONS</TableHead>
+                                    <TableRow className="hover:bg-surface">
+                                        <TableHead>Role</TableHead>
+                                        <TableHead className="hidden lg:table-cell">Job ID</TableHead>
+                                        <TableHead className="hidden xl:table-cell">Company</TableHead>
+                                        <TableHead className="hidden lg:table-cell">Created</TableHead>
+                                        <TableHead>Status</TableHead>
+                                        <TableHead className="text-right">Actions</TableHead>
                                     </TableRow>
                                 </TableHeader>
                                 <TableBody>
                                     {jobs.map((job) => (
-                                        <TableRow key={job.id} className="smooth-transition hover:bg-muted/10">
-                                            <TableCell className="py-3 sm:py-5">
-                                                <div className="font-semibold text-foreground text-sm sm:text-base">{job.job_profile}</div>
-                                                <div className="text-xs text-muted-foreground sm:hidden mt-1">{job.job_id}</div>
+                                        <TableRow key={job.id}>
+                                            <TableCell className="max-w-[18rem]">
+                                                <div className="truncate font-medium text-foreground">{job.job_profile}</div>
+                                                <div className="truncate text-sm text-muted-foreground lg:hidden">{job.job_id}</div>
                                             </TableCell>
-                                            <TableCell className="text-xs sm:text-sm text-muted-foreground py-3 sm:py-5 hidden sm:table-cell">{job.job_id}</TableCell>
-                                            <TableCell className="text-xs sm:text-sm text-muted-foreground py-3 sm:py-5 hidden md:table-cell">{job.company_name}</TableCell>
-                                            <TableCell className="py-3 sm:py-5">
-                                                <Badge variant={job.status === 'Active' ? 'default' : 'secondary'} className="text-xs">
-                                                    {job.status}
-                                                </Badge>
+                                            <TableCell className="hidden font-mono text-sm text-muted-foreground lg:table-cell">{job.job_id}</TableCell>
+                                            <TableCell className="hidden max-w-[12rem] truncate text-muted-foreground xl:table-cell">{job.company_name}</TableCell>
+                                            <TableCell className="hidden whitespace-nowrap text-sm text-muted-foreground lg:table-cell tabular">{formatDate(job.created_at)}</TableCell>
+                                            <TableCell>
+                                                <StatusBadge status={job.status} />
                                             </TableCell>
-                                            <TableCell className="py-3 sm:py-5">
-                                                <div className="flex flex-wrap gap-2">
-                                                    <Link to={`/candidates?jobId=${encodeURIComponent(job.job_id)}`}>
-                                                        <Button size="sm" className="rounded-xl text-xs sm:text-sm gap-1">
-                                                            <Users className="h-3 w-3 sm:h-4 sm:w-4" />
-                                                            <span className="hidden sm:inline">View Candidates</span>
-                                                            <span className="sm:hidden">Candidates</span>
-                                                        </Button>
-                                                    </Link>
-                                                    <Button 
-                                                        size="sm" 
-                                                        variant="outline"
-                                                        className="rounded-xl text-xs sm:text-sm gap-1"
-                                                        onClick={() => fetchJobCandidates(job)}
-                                                    >
-                                                        <Download className="h-3 w-3 sm:h-4 sm:w-4" />
-                                                        <span className="hidden sm:inline">Download CVs</span>
-                                                        <span className="sm:hidden">CVs</span>
-                                                    </Button>
-                                                    <a href={`/apply?id=${job.id}`} target="_blank" rel="noreferrer" className="hidden lg:inline-block">
-                                                        <Button variant="outline" size="sm" className="text-xs sm:text-sm">Preview</Button>
-                                                    </a>
-                                                    <Button
-                                                        size="sm"
-                                                        variant={job.status === "Active" ? "destructive" : "outline"}
-                                                        className="text-xs sm:text-sm"
-                                                        onClick={async () => {
-                                                            if(updatingJobIds.includes(job.id)) return;
-                                                            setUpdatingJobIds((s) => [...s, job.id]);
-                                                            try {
-                                                                const newStatus = job.status === "Active" ? "Closed" : "Active";
-                                                                const {error} = await (supabase as any)
-                                                                    .from("job_listings")
-                                                                    .update({status: newStatus})
-                                                                    .eq("id", job.id);
-                                                                if(error) throw error;
-                                                                toast.success(`Job ${newStatus === "Active" ? "reopened" : "closed"} successfully`);
-                                                                await fetchJobs();
-                                                            } catch(err: any) {
-                                                                console.error("Error updating job status:", err);
-                                                                toast.error(err?.message || "Failed to update job status");
-                                                            } finally {
-                                                                setUpdatingJobIds((s) => s.filter((id) => id !== job.id));
-                                                            }
-                                                        }}
-                                                    >
-                                                        {updatingJobIds.includes(job.id) ? "..." : job.status === "Active" ? "Close" : "Reopen"}
-                                                    </Button>
+                                            <TableCell>
+                                                <div className="flex items-center justify-end gap-1">
+                                                    {rowActions(job)}
                                                 </div>
                                             </TableCell>
                                         </TableRow>
@@ -190,51 +287,91 @@ export default function Jobs () {
                                 </TableBody>
                             </Table>
                         </div>
-                        {jobs.length === 0 && !loading && (
-                            <div className="p-6 text-center text-sm text-muted-foreground">No jobs found.</div>
-                        )}
-                    </div>
-                </CardContent>
-            </Card>
+                    )}
+
+                    {/* Mobile: card list — a squashed table is worse than no table. */}
+                    {showData && (
+                        <ul className="divide-hairline md:hidden">
+                            {jobs.map((job) => (
+                                <li key={job.id} className="space-y-3 px-4 py-4">
+                                    <div className="flex items-start justify-between gap-3">
+                                        <div className="min-w-0">
+                                            <p className="truncate font-medium text-foreground">{job.job_profile}</p>
+                                            <p className="truncate text-sm text-muted-foreground">
+                                                {job.company_name} · <span className="font-mono">{job.job_id}</span>
+                                            </p>
+                                        </div>
+                                        <StatusBadge status={job.status} />
+                                    </div>
+                                    <p className="text-sm text-muted-foreground tabular">Created {formatDate(job.created_at)}</p>
+                                    <div className="flex flex-wrap items-center gap-1">
+                                        {rowActions(job)}
+                                    </div>
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+            </div>
 
             {/* Download CVs Dialog */}
             <Dialog open={!!selectedJobForResumes} onOpenChange={() => setSelectedJobForResumes(null)}>
                 <DialogContent className="max-w-lg">
                     <DialogHeader>
                         <DialogTitle className="flex items-center gap-2">
-                            <FileText className="h-5 w-5 text-primary" />
-                            Download Resumes - {selectedJobForResumes?.job_profile}
+                            <FileText className="size-4 text-muted-foreground" aria-hidden="true" />
+                            Download resumes
                         </DialogTitle>
+                        <DialogDescription>
+                            Applicants for {selectedJobForResumes?.job_profile}
+                        </DialogDescription>
                     </DialogHeader>
-                    <ScrollArea className="max-h-[400px] mt-4">
+                    <ScrollArea className="-mx-1 max-h-[400px] px-1">
                         {loadingCandidates ? (
-                            <div className="text-center py-8 text-muted-foreground">Loading candidates...</div>
+                            <div className="divide-hairline" aria-busy="true">
+                                {Array.from({length: 4}).map((_, i) => (
+                                    <div key={i} className="flex items-center justify-between gap-3 py-3">
+                                        <div className="min-w-0 flex-1 space-y-2">
+                                            <Skeleton className="h-3.5 w-32" />
+                                            <Skeleton className="h-3 w-44 max-w-full" />
+                                        </div>
+                                        <Skeleton className="h-8 w-24 shrink-0" />
+                                    </div>
+                                ))}
+                            </div>
                         ) : jobCandidates.length === 0 ? (
-                            <div className="text-center py-8 text-muted-foreground">No candidates found for this job.</div>
+                            <div className="empty-state">
+                                <span className="flex size-10 items-center justify-center rounded-xl bg-surface">
+                                    <Users className="size-4 text-muted-foreground" aria-hidden="true" />
+                                </span>
+                                <div className="space-y-1">
+                                    <p className="text-md font-semibold text-foreground">No applicants yet</p>
+                                    <p className="text-sm text-muted-foreground">Share the application link and resumes will show up here.</p>
+                                </div>
+                            </div>
                         ) : (
-                            <div className="space-y-2">
+                            <ul className="divide-hairline">
                                 {jobCandidates.map((candidate) => (
-                                    <div key={candidate.id} className="flex items-center justify-between p-3 bg-muted/30 rounded-lg hover:bg-muted/50 transition-colors">
+                                    <li key={candidate.id} className="flex items-center justify-between gap-3 py-3">
                                         <div className="min-w-0 flex-1">
-                                            <p className="font-medium text-foreground text-sm truncate">{candidate.name || "Unknown"}</p>
-                                            <p className="text-xs text-muted-foreground truncate">{candidate.email || "No email"}</p>
+                                            <p className="truncate font-medium text-foreground">{candidate.name || "Unknown"}</p>
+                                            <p className="truncate text-sm text-muted-foreground">{candidate.email || "No email"}</p>
                                         </div>
                                         {candidate.cv_url ? (
                                             <Button
                                                 size="sm"
                                                 variant="outline"
-                                                className="gap-1 ml-2 flex-shrink-0"
+                                                className="shrink-0"
                                                 onClick={() => downloadFile(candidate.cv_url, `${candidate.name || 'resume'}.pdf`)}
                                             >
-                                                <Download className="h-3 w-3" />
-                                                <span className="hidden sm:inline">Download</span>
+                                                <Download />
+                                                Download
                                             </Button>
                                         ) : (
-                                            <span className="text-xs text-muted-foreground ml-2">No CV</span>
+                                            <span className="shrink-0 text-sm text-muted-foreground">No CV</span>
                                         )}
-                                    </div>
+                                    </li>
                                 ))}
-                            </div>
+                            </ul>
                         )}
                     </ScrollArea>
                 </DialogContent>

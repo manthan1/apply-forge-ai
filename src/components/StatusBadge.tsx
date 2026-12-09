@@ -1,24 +1,34 @@
-import { Badge } from "@/components/ui/badge";
+import { Badge, type BadgeProps } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
 
 interface StatusBadgeProps {
   status: string;
+  className?: string;
+  /** Show a leading dot — useful in dense tables where color alone is too subtle. */
+  withDot?: boolean;
 }
 
-export function StatusBadge({ status }: StatusBadgeProps) {
-  const statusConfig = {
-    new: { color: "bg-blue-50 text-blue-700 border-blue-200", label: "New" },
-    shortlisted: { color: "bg-orange-50 text-orange-700 border-orange-200", label: "Shortlisted" },
-    interviewing: { color: "bg-purple-50 text-purple-700 border-purple-200", label: "Interviewing" },
-    rejected: { color: "bg-gray-50 text-gray-700 border-gray-200", label: "Rejected" },
-    offered: { color: "bg-green-50 text-green-700 border-green-200", label: "Offered" },
-    active: { color: "bg-green-50 text-green-700 border-green-200", label: "Active" },
-    closed: { color: "bg-gray-50 text-gray-700 border-gray-200", label: "Closed" },
-  };
+type StatusConfig = { variant: BadgeProps["variant"]; label: string; dot: string };
 
-  const config = statusConfig[status.toLowerCase() as keyof typeof statusConfig] || statusConfig.new;
+const STATUS: Record<string, StatusConfig> = {
+  new:          { variant: "info",        label: "New",          dot: "bg-info" },
+  shortlisted:  { variant: "brand",       label: "Shortlisted",  dot: "bg-primary" },
+  interviewing: { variant: "warning",     label: "Interviewing", dot: "bg-warning" },
+  offered:      { variant: "success",     label: "Offered",      dot: "bg-success" },
+  hired:        { variant: "success",     label: "Hired",        dot: "bg-success" },
+  rejected:     { variant: "destructive", label: "Rejected",     dot: "bg-destructive" },
+  active:       { variant: "success",     label: "Active",       dot: "bg-success" },
+  closed:       { variant: "muted",       label: "Closed",       dot: "bg-muted-foreground" },
+  draft:        { variant: "muted",       label: "Draft",        dot: "bg-muted-foreground" },
+};
+
+export function StatusBadge({ status, className, withDot = true }: StatusBadgeProps) {
+  const key = status?.toLowerCase() ?? "new";
+  const config = STATUS[key] ?? { variant: "muted" as const, label: status || "Unknown", dot: "bg-muted-foreground" };
 
   return (
-    <Badge variant="outline" className={`${config.color} border`}>
+    <Badge variant={config.variant} className={cn("whitespace-nowrap", className)}>
+      {withDot && <span className={cn("size-1.5 shrink-0 rounded-full", config.dot)} aria-hidden="true" />}
       {config.label}
     </Badge>
   );

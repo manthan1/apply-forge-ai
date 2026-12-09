@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { DashboardLayout } from "@/components/DashboardLayout";
@@ -6,10 +7,16 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { cn } from "@/lib/utils";
 import { toast } from "sonner";
-import { Sparkles, Copy, Check, ArrowRight, ArrowLeft } from "lucide-react";
+import { Sparkles, Copy, Check, ArrowRight, ArrowLeft, Briefcase } from "lucide-react";
+
+const STEPS = [
+  { id: 1, label: "Role description" },
+  { id: 2, label: "Requirements & screening" },
+] as const;
 
 export default function CreateJob() {
   const { user } = useAuth();
@@ -75,7 +82,7 @@ export default function CreateJob() {
       }
 
       const webhookData = await response.json();
-      
+
       const shortId = generateShortId();
       const { error: shortlinkError } = await (supabase as any)
         .from("shortlinks")
@@ -88,7 +95,7 @@ export default function CreateJob() {
 
       const link = `${window.location.origin}/apply?id=${webhookData.id}`;
       setShareLink(link);
-      
+
       toast.success("Job form created successfully!");
       setJobPrompt("");
       setEducationRequired("");
@@ -159,188 +166,222 @@ export default function CreateJob() {
   };
 
   return (
-    <DashboardLayout>
-      <div className="max-w-3xl mx-auto">
-        <Card className="glass-effect border-0 card-shadow-lg">
-          <CardHeader className="border-b border-border/50 pb-6">
-            <div className="flex items-center gap-3">
-              <div className="w-14 h-14 rounded-2xl gradient-primary flex items-center justify-center shadow-lg">
-                <Sparkles className="h-7 w-7 text-white" />
-              </div>
-              <div>
-                <CardTitle className="text-2xl font-bold">Create Job Application Form</CardTitle>
-                <CardDescription className="text-base mt-1">
-                  Describe your job requirements and we'll create a structured form
-                </CardDescription>
-              </div>
+    <DashboardLayout
+      title="Create job application form"
+      description="Describe the role once — we generate the structured form and a link to share."
+      actions={
+        <Button asChild variant="outline" size="sm">
+          <Link to="/jobs">
+            <Briefcase />
+            View jobs
+          </Link>
+        </Button>
+      }
+    >
+      {/* Forms read best in a single narrow column. */}
+      <div className="mx-auto w-full max-w-[44rem] space-y-6">
+        {shareLink && (
+          <div className="rounded-xl bg-success-subtle p-4">
+            <div className="flex items-center gap-2">
+              <Check className="size-4 text-success" aria-hidden="true" />
+              <p className="text-base font-semibold text-foreground">Your job form is ready</p>
             </div>
-          </CardHeader>
-          <CardContent className="pt-6">
-            {step === 1 ? (
-              <form onSubmit={handleNext} className="space-y-6">
-                <div className="space-y-3">
-                  <Label htmlFor="job-details" className="text-base font-semibold">Job Details</Label>
+            <div className="mt-3 space-y-2">
+              <Label htmlFor="share-link" className="section-label">
+                Candidate link
+              </Label>
+              <div className="flex flex-col gap-2 sm:flex-row">
+                <Input id="share-link" type="text" value={shareLink} readOnly className="font-mono text-sm" />
+                <Button type="button" variant="outline" onClick={copyToClipboard} className="shrink-0 bg-card">
+                  {copied ? <Check /> : <Copy />}
+                  {copied ? "Copied" : "Copy link"}
+                </Button>
+              </div>
+              <p className="text-sm text-muted-foreground">
+                Share this link with candidates to collect applications. It also appears under Jobs.
+              </p>
+            </div>
+          </div>
+        )}
+
+        {/* Step indicator — two short steps, so show both at once. */}
+        <ol className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          {STEPS.map((s, i) => {
+            const active = step === s.id;
+            const done = step > s.id;
+            return (
+              <li key={s.id} className="flex items-center gap-3">
+                <div className="flex items-center gap-2">
+                  <span
+                    className={cn(
+                      "flex size-5 items-center justify-center rounded-full border text-2xs font-semibold tabular",
+                      active && "border-primary/25 bg-primary-subtle text-primary",
+                      done && "border-border bg-muted text-muted-foreground",
+                      !active && !done && "border-border bg-card text-muted-foreground",
+                    )}
+                    aria-hidden="true"
+                  >
+                    {s.id}
+                  </span>
+                  <span className={cn("text-sm", active ? "font-medium text-foreground" : "text-muted-foreground")}>
+                    {s.label}
+                  </span>
+                </div>
+                {i < STEPS.length - 1 && <span className="hidden h-px w-8 bg-border sm:block" aria-hidden="true" />}
+              </li>
+            );
+          })}
+        </ol>
+
+        {step === 1 ? (
+          <form onSubmit={handleNext}>
+            <Card>
+              <CardHeader>
+                <CardTitle>Describe the role</CardTitle>
+                <CardDescription>
+                  Paste or write the job description. The more specific it is, the better the generated form and
+                  resume ranking will be.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-5">
+                <div className="space-y-2">
+                  <Label htmlFor="job-details">Job details</Label>
                   <Textarea
                     id="job-details"
                     placeholder="E.g., We're looking for a Senior Software Engineer with 5+ years of experience in React, Node.js, and AWS. The role involves leading development of our main product platform..."
                     value={jobPrompt}
                     onChange={(e) => setJobPrompt(e.target.value)}
                     required
-                    className="min-h-[220px] rounded-xl resize-none"
+                    className="min-h-[220px] resize-y"
                   />
+                  <p className="text-sm text-muted-foreground">
+                    Include responsibilities, must-have skills and seniority. "Enhance with AI" rewrites what you
+                    typed into a fuller description you can still edit.
+                  </p>
                 </div>
+              </CardContent>
+              <CardFooter className="flex-wrap justify-end gap-2">
+                <Button type="button" variant="outline" disabled={enhancing} onClick={handleEnhanceWithAI}>
+                  {enhancing ? (
+                    <>
+                      <span
+                        className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent"
+                        aria-hidden="true"
+                      />
+                      Enhancing…
+                    </>
+                  ) : (
+                    <>
+                      <Sparkles />
+                      Enhance with AI
+                    </>
+                  )}
+                </Button>
+                <Button type="submit" disabled={enhancing}>
+                  Next
+                  <ArrowRight />
+                </Button>
+              </CardFooter>
+            </Card>
+          </form>
+        ) : (
+          <form onSubmit={handleCreateForm}>
+            <Card>
+              <CardHeader>
+                <CardTitle>Requirements & screening</CardTitle>
+                <CardDescription>
+                  These fields shape the candidate form and tell the AI how to rank the resumes it receives.
+                </CardDescription>
+              </CardHeader>
 
-                <div className="flex gap-3">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    disabled={enhancing}
-                    onClick={handleEnhanceWithAI}
-                    className="flex-1 h-12"
-                  >
-                    {enhancing ? (
-                      <>
-                        <div className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent mr-2" />
-                        Enhancing...
-                      </>
-                    ) : (
-                      <>
-                        <Sparkles className="mr-2 h-4 w-4" />
-                        Enhance with AI
-                      </>
-                    )}
-                  </Button>
+              <CardContent className="space-y-5">
+                <p className="section-label">Role requirements</p>
 
-                  <Button type="submit" disabled={enhancing} className="flex-1 h-12">
-                    Next
-                    <ArrowRight className="ml-2 h-4 w-4" />
-                  </Button>
-                </div>
-              </form>
-            ) : (
-              <form onSubmit={handleCreateForm} className="space-y-6">
-                <div className="space-y-3">
-                  <Label htmlFor="education" className="text-base font-semibold">Education Required</Label>
+                <div className="space-y-2">
+                  <Label htmlFor="education">Education required</Label>
                   <Input
                     id="education"
                     placeholder="E.g., Bachelor's degree in Computer Science or equivalent"
                     value={educationRequired}
                     onChange={(e) => setEducationRequired(e.target.value)}
                     required
-                    className="h-11 rounded-xl"
                   />
                 </div>
 
-                <div className="space-y-3">
-                  <Label htmlFor="location" className="text-base font-semibold">Location Type</Label>
-                  <Select value={locationType} onValueChange={setLocationType} required>
-                    <SelectTrigger className="h-11 rounded-xl">
-                      <SelectValue placeholder="Select location type" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="onsite">Onsite</SelectItem>
-                      <SelectItem value="remote">Remote</SelectItem>
-                      <SelectItem value="hybrid">Hybrid</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
+                <div className="grid gap-5 sm:grid-cols-2">
+                  <div className="space-y-2">
+                    <Label htmlFor="location">Location type</Label>
+                    <Select value={locationType} onValueChange={setLocationType} required>
+                      <SelectTrigger id="location">
+                        <SelectValue placeholder="Select location type" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="onsite">Onsite</SelectItem>
+                        <SelectItem value="remote">Remote</SelectItem>
+                        <SelectItem value="hybrid">Hybrid</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
 
-                <div className="space-y-3">
-                  <Label htmlFor="salary" className="text-base font-semibold">
-                    Expected Salary <span className="text-sm font-normal text-muted-foreground">(Optional)</span>
-                  </Label>
-                  <Input
-                    id="salary"
-                    placeholder="E.g., $80,000 - $120,000 per year"
-                    value={expectedSalary}
-                    onChange={(e) => setExpectedSalary(e.target.value)}
-                    className="h-11 rounded-xl"
-                  />
+                  <div className="space-y-2">
+                    <Label htmlFor="salary">
+                      Expected salary <span className="font-normal text-muted-foreground">(optional)</span>
+                    </Label>
+                    <Input
+                      id="salary"
+                      placeholder="E.g., $80,000 - $120,000 per year"
+                      value={expectedSalary}
+                      onChange={(e) => setExpectedSalary(e.target.value)}
+                    />
+                    <p className="text-sm text-muted-foreground">Shown to candidates as a range, not an exact figure.</p>
+                  </div>
                 </div>
+              </CardContent>
 
-                <div className="space-y-3">
-                  <Label htmlFor="ranking-criteria" className="text-base font-semibold">
-                    Resume Ranking Criteria
-                  </Label>
+              <CardContent className="space-y-5 border-t border-border pt-5">
+                <p className="section-label">AI screening</p>
+
+                <div className="space-y-2">
+                  <Label htmlFor="ranking-criteria">Resume ranking criteria</Label>
                   <Textarea
                     id="ranking-criteria"
                     placeholder="E.g., Prioritize candidates with 3+ years React experience, strong communication skills, and previous startup experience. Give higher scores to those with AWS certifications..."
                     value={rankingCriteria}
                     onChange={(e) => setRankingCriteria(e.target.value)}
-                    className="min-h-[120px] rounded-xl resize-none"
+                    className="min-h-[120px] resize-y"
                   />
-                  <p className="text-xs text-muted-foreground">
-                    Describe how you want the AI to rank and evaluate resumes for this position
+                  <p className="text-sm text-muted-foreground">
+                    Describe how you want the AI to rank and evaluate resumes for this position.
                   </p>
                 </div>
+              </CardContent>
 
-                <div className="flex gap-3">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => setStep(1)}
-                    className="flex-1 h-12"
-                  >
-                    <ArrowLeft className="mr-2 h-4 w-4" />
-                    Back
-                  </Button>
+              <CardFooter className="flex-wrap justify-between gap-2">
+                <Button type="button" variant="ghost" onClick={() => setStep(1)}>
+                  <ArrowLeft />
+                  Back
+                </Button>
 
-                  <Button type="submit" disabled={loading} className="flex-1 h-12">
-                    {loading ? (
-                      <>
-                        <div className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent mr-2" />
-                        Creating Form...
-                      </>
-                    ) : (
-                      <>
-                        <Sparkles className="mr-2 h-4 w-4" />
-                        Generate Application Form
-                      </>
-                    )}
-                  </Button>
-                </div>
-              </form>
-            )}
-
-            {shareLink && (
-              <div className="mt-8 p-6 rounded-2xl bg-gradient-to-br from-success/10 to-success/5 border border-success/20">
-                <Label className="text-sm font-semibold text-success mb-3 flex items-center gap-2">
-                  <Check className="h-4 w-4" />
-                  Your Job Form is Ready!
-                </Label>
-                <div className="flex gap-2 mt-3">
-                  <input
-                    type="text"
-                    value={shareLink}
-                    readOnly
-                    className="flex-1 px-4 py-2.5 text-sm bg-background/50 border border-border rounded-xl"
-                  />
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={copyToClipboard}
-                    className="h-11 px-6"
-                  >
-                    {copied ? (
-                      <>
-                        <Check className="h-4 w-4 mr-2" />
-                        Copied
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="h-4 w-4 mr-2" />
-                        Copy
-                      </>
-                    )}
-                  </Button>
-                </div>
-                <p className="text-xs text-muted-foreground mt-3">
-                  Share this link with candidates to collect applications
-                </p>
-              </div>
-            )}
-          </CardContent>
-        </Card>
+                <Button type="submit" disabled={loading}>
+                  {loading ? (
+                    <>
+                      <span
+                        className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent"
+                        aria-hidden="true"
+                      />
+                      Creating form…
+                    </>
+                  ) : (
+                    <>
+                      <Sparkles />
+                      Generate application form
+                    </>
+                  )}
+                </Button>
+              </CardFooter>
+            </Card>
+          </form>
+        )}
       </div>
     </DashboardLayout>
   );

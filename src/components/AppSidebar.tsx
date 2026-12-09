@@ -1,99 +1,120 @@
 import { Link, useLocation } from "react-router-dom";
-import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
-import { LayoutDashboard, Briefcase, Users, BarChart3, Plus, Settings, LogOut } from "lucide-react";
+import { LayoutDashboard, Briefcase, Users, Plus, LogOut, HelpCircle } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
+const navItems = [
+  { title: "Dashboard", path: "/dashboard", icon: LayoutDashboard },
+  { title: "Jobs", path: "/jobs", icon: Briefcase },
+  { title: "Candidates", path: "/candidates", icon: Users },
+];
+
+/** Icon-only dark rail. Every control is labelled by a tooltip and an aria-label. */
 export function AppSidebar() {
   const { user, signOut } = useAuth();
   const location = useLocation();
 
   const isActive = (path: string) => location.pathname === path;
-
-  const navItems = [
-    { title: "Dashboard", path: "/dashboard", icon: LayoutDashboard },
-    { title: "Jobs", path: "/jobs", icon: Briefcase },
-    { title: "Candidates", path: "/candidates", icon: Users },
-  ];
-
-  const getInitials = () => {
-    if (user?.email) {
-      return user.email.substring(0, 2).toUpperCase();
-    }
-    return "HR";
-  };
+  const initials = user?.email ? user.email.slice(0, 2).toUpperCase() : "PA";
+  const name = user?.email?.split("@")[0] ?? "HR User";
 
   return (
-    <aside className="fixed left-0 top-0 h-screen w-[240px] glass-effect border-r border-border/50 flex flex-col shadow-xl">
-      {/* Logo */}
-      <div className="p-6 pb-4">
-        <div className="flex items-center justify-center">
-          <div className="w-12 h-12 rounded-2xl gradient-primary flex items-center justify-center shadow-lg">
-            <Briefcase className="h-6 w-6 text-white" />
-          </div>
-        </div>
-      </div>
+    <aside className="fixed left-0 top-0 z-30 flex h-screen w-[76px] flex-col items-center gap-2 rounded-r-2xl bg-sidebar py-4">
+      {/* Mark */}
+      <Link
+        to="/dashboard"
+        aria-label="Phaze AI home"
+        className="mb-2 flex size-10 items-center justify-center rounded-xl bg-sidebar-accent-foreground"
+      >
+        <span className="text-md font-bold leading-none text-sidebar">P</span>
+      </Link>
 
-      {/* Create New Job Button */}
-      <div className="px-4 mb-8">
-        <Button asChild className="w-full justify-start gap-2">
-          <Link to="/">
-            <Plus className="h-4 w-4" />
-            Create New Job
+      {/* Primary action */}
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <Link
+            to="/"
+            aria-label="Create new job form"
+            className={cn(
+              "flex size-10 items-center justify-center rounded-xl transition-colors",
+              isActive("/")
+                ? "bg-brand text-brand-foreground"
+                : "bg-sidebar-accent text-sidebar-accent-foreground hover:bg-brand hover:text-brand-foreground",
+            )}
+          >
+            <Plus className="size-5" />
           </Link>
-        </Button>
-      </div>
+        </TooltipTrigger>
+        <TooltipContent side="right">New job form</TooltipContent>
+      </Tooltip>
+
+      <span className="my-1 h-px w-8 bg-sidebar-border" />
 
       {/* Navigation */}
-      <nav className="flex-1 px-3">
-        <div className="space-y-2">
-          {navItems.map((item) => (
-            <Link
-              key={item.path}
-              to={item.path}
-              className={`flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold smooth-transition ${
-                isActive(item.path)
-                  ? "bg-primary text-primary-foreground shadow-md"
-                  : "text-muted-foreground hover:bg-accent/50 hover:text-foreground"
-              }`}
-            >
-              <item.icon className="h-5 w-5" />
-              {item.title}
-            </Link>
-          ))}
-        </div>
+      <nav className="flex flex-1 flex-col items-center gap-1.5">
+        {navItems.map((item) => (
+          <Tooltip key={item.path}>
+            <TooltipTrigger asChild>
+              <Link
+                to={item.path}
+                aria-label={item.title}
+                aria-current={isActive(item.path) ? "page" : undefined}
+                className={cn("rail-item", isActive(item.path) && "rail-item-active")}
+              >
+                <item.icon className="size-5" />
+              </Link>
+            </TooltipTrigger>
+            <TooltipContent side="right">{item.title}</TooltipContent>
+          </Tooltip>
+        ))}
       </nav>
 
-      {/* User Profile */}
-      <div className="p-4 border-t border-border/50 m-3 rounded-xl">
-        <div className="flex items-center gap-3">
-          <Avatar className="h-10 w-10 ring-2 ring-primary/20">
-            <AvatarFallback className="bg-primary text-primary-foreground text-sm font-semibold">{getInitials()}</AvatarFallback>
-          </Avatar>
-          <div className="flex-1 min-w-0">
-            <p className="text-sm font-semibold text-foreground truncate">{user?.email?.split("@")[0] || "HR User"}</p>
-            <p className="text-xs text-muted-foreground truncate">HR Manager</p>
+      {/* Support */}
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <a
+            href="https://www.phazeai.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Help and support"
+            className="rail-item"
+          >
+            <HelpCircle className="size-5" />
+          </a>
+        </TooltipTrigger>
+        <TooltipContent side="right">Help &amp; support</TooltipContent>
+      </Tooltip>
+
+      {/* Account */}
+      <Popover>
+        <PopoverTrigger asChild>
+          <button aria-label="Account menu" className="mt-1 rounded-full focus-visible:ring-offset-sidebar">
+            <Avatar className="size-9">
+              <AvatarFallback className="bg-sidebar-accent text-xs font-semibold text-sidebar-accent-foreground">
+                {initials}
+              </AvatarFallback>
+            </Avatar>
+          </button>
+        </PopoverTrigger>
+        <PopoverContent className="w-56 p-2" align="end" side="right" sideOffset={10}>
+          <div className="px-2 pb-2 pt-1">
+            <p className="truncate text-base font-semibold text-foreground">{name}</p>
+            <p className="truncate text-sm text-muted-foreground">{user?.email ?? "HR Manager"}</p>
           </div>
-          <Popover>
-            <PopoverTrigger asChild>
-              <Button variant="ghost" size="icon" className="h-9 w-9 rounded-xl hover:bg-accent" title="Settings">
-                <Settings className="h-4 w-4" />
-              </Button>
-            </PopoverTrigger>
-            <PopoverContent className="w-48 p-2" align="end" side="top">
-              <Button 
-                variant="ghost" 
-                className="w-full justify-start gap-2 text-destructive hover:text-destructive hover:bg-destructive/10" 
-                onClick={signOut}
-              >
-                <LogOut className="h-4 w-4" />
-                Logout
-              </Button>
-            </PopoverContent>
-          </Popover>
-        </div>
-      </div>
+          <Button
+            variant="ghost"
+            className="w-full justify-start rounded-xl text-destructive hover:bg-destructive-subtle hover:text-destructive"
+            onClick={signOut}
+          >
+            <LogOut />
+            Sign out
+          </Button>
+        </PopoverContent>
+      </Popover>
     </aside>
   );
 }

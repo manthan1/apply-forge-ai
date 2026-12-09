@@ -1,21 +1,23 @@
-import { Zap } from "lucide-react";
+import { Link } from "react-router-dom";
 
-export function BrandHeader() {
+interface BrandHeaderProps {
+  /** Right-hand slot — sign-in links, a step counter, etc. */
+  actions?: React.ReactNode;
+}
+
+/** Header for unauthenticated / public pages (apply form, auth). */
+export function BrandHeader({ actions }: BrandHeaderProps) {
   return (
-    <div className="w-full border-b border-border bg-gradient-to-r from-background via-primary/5 to-background py-6">
-      <div className="container mx-auto px-4">
-        <div className="flex items-center justify-center gap-3">
-          <div className="relative">
-            <div className="absolute inset-0 bg-primary/20 blur-xl rounded-full" />
-            <div className="relative w-12 h-12 rounded-2xl bg-gradient-to-br from-primary to-primary/80 flex items-center justify-center shadow-lg">
-              <Zap className="h-7 w-7 text-white" fill="white" />
-            </div>
-          </div>
-          <h1 className="text-3xl sm:text-4xl font-bold bg-gradient-to-r from-foreground via-primary to-foreground bg-clip-text text-transparent">
-            Phaze AI
-          </h1>
-        </div>
+    <header className="w-full border-b border-border bg-background">
+      <div className="mx-auto flex h-14 w-full max-w-[1400px] items-center justify-between px-6 lg:px-8">
+        <Link to="/" className="flex items-center gap-2.5 rounded-md">
+          <span className="flex size-7 items-center justify-center rounded-md bg-primary">
+            <span className="text-xs font-bold leading-none text-primary-foreground">P</span>
+          </span>
+          <span className="text-base font-semibold tracking-[-0.015em] text-foreground">Phaze AI</span>
+        </Link>
+        {actions && <div className="flex items-center gap-2">{actions}</div>}
       </div>
-    </div>
+    </header>
   );
 }
